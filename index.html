@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CGPA Calculator – Gayatri Bhatnagar</title>
+  <meta name="description" content="A beautiful, fully functional CGPA Calculator to track your academic performance across multiple semesters. Built by Gayatri Bhatnagar." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0a0a14;
+      --surface: rgba(255,255,255,0.04);
+      --surface-hover: rgba(255,255,255,0.07);
+      --border: rgba(255,255,255,0.1);
+      --border-strong: rgba(255,255,255,0.18);
+      --accent: #7c3aed;
+      --accent2: #06b6d4;
+      --accent3: #f59e0b;
+      --glow: rgba(124,58,237,0.35);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --danger: #ef4444;
+      --success: #10b981;
+      --radius: 16px;
+      --radius-sm: 10px;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Outfit', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 80% 60% at 20% 10%, rgba(124,58,237,0.18) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 50% at 80% 80%, rgba(6,182,212,0.12) 0%, transparent 55%),
+        radial-gradient(ellipse 50% 40% at 50% 50%, rgba(245,158,11,0.06) 0%, transparent 60%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .blob {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.3;
+      pointer-events: none;
+      animation: blobFloat 12s ease-in-out infinite;
+      z-index: 0;
+    }
+    .blob-1 { width: 400px; height: 400px; background: var(--accent); top: -100px; left: -100px; animation-delay: 0s; }
+    .blob-2 { width: 300px; height: 300px; background: var(--accent2); bottom: -80px; right: -80px; animation-delay: -6s; }
+
+    @keyframes blobFloat {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      33%  { transform: translate(30px, -30px) scale(1.05); }
+      66%  { transform: translate(-20px, 20px) scale(0.95); }
+    }
+
+    .wrapper { position: relative; z-index: 1; max-width: 900px; margin: 0 auto; padding: 0 16px 60px; }
+
+    /* HEADER */
+    header { text-align: center; padding: 56px 16px 32px; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(124,58,237,0.15);
+      border: 1px solid rgba(124,58,237,0.35);
+      border-radius: 100px;
+      padding: 6px 16px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #a78bfa;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 20px;
+    }
+
+    header h1 {
+      font-size: clamp(2rem, 6vw, 3.5rem);
+      font-weight: 800;
+      line-height: 1.1;
+      background: linear-gradient(135deg, #f1f5f9 0%, #a78bfa 50%, #06b6d4 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 12px;
+    }
+
+    header p {
+      color: var(--muted);
+      font-size: 1.05rem;
+      max-width: 480px;
+      margin: 0 auto 28px;
+      line-height: 1.6;
+    }
+
+    /* PROFILE CARD */
+    .profile-card {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 100px;
+      padding: 10px 20px;
+      backdrop-filter: blur(12px);
+      transition: border-color 0.3s;
+    }
+    .profile-card:hover { border-color: var(--border-strong); }
+
+    .avatar {
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 14px; color: #fff;
+      flex-shrink: 0;
+    }
+    .profile-info { text-align: left; }
+    .profile-info strong { display: block; font-size: 14px; font-weight: 600; }
+    .profile-info a { font-size: 12px; color: var(--accent2); text-decoration: none; }
+    .profile-info a:hover { text-decoration: underline; }
+
+    /* CGPA HERO */
+    .cgpa-hero {
+      margin: 32px 0;
+      background: linear-gradient(135deg, rgba(124,58,237,0.12), rgba(6,182,212,0.08));
+      border: 1px solid rgba(124,58,237,0.3);
+      border-radius: 24px;
+      padding: 36px 24px;
+      text-align: center;
+      backdrop-filter: blur(16px);
+      position: relative;
+      overflow: hidden;
+    }
+    .cgpa-hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse 60% 50% at 50% 0%, rgba(124,58,237,0.15), transparent);
+      pointer-events: none;
+    }
+
+    .cgpa-label { font-size: 13px; font-weight: 600; color: var(--muted); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 8px; }
+    .cgpa-value {
+      font-size: clamp(4rem, 12vw, 6rem);
+      font-weight: 800;
+      line-height: 1;
+      background: linear-gradient(135deg, #f1f5f9, #a78bfa, #06b6d4);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .cgpa-grade { margin-top: 10px; font-size: 1rem; font-weight: 600; color: var(--accent2); min-height: 24px; }
+    .cgpa-stats {
+      display: flex;
+      justify-content: center;
+      gap: 32px;
+      margin-top: 24px;
+      flex-wrap: wrap;
+    }
+    .stat { text-align: center; }
+    .stat-value { font-size: 1.4rem; font-weight: 700; color: var(--text); }
+    .stat-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-top: 2px; }
+
+    .progress-bar-wrap {
+      margin: 20px auto 0;
+      max-width: 320px;
+      background: rgba(255,255,255,0.06);
+      border-radius: 100px;
+      height: 8px;
+      overflow: hidden;
+    }
+    .progress-bar {
+      height: 100%;
+      border-radius: 100px;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      width: 0%;
+      transition: width 0.6s cubic-bezier(0.4,0,0.2,1);
+    }
+
+    /* SECTION HEADER */
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 36px 0 16px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .section-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* BUTTONS */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 20px;
+      border-radius: var(--radius-sm);
+      font-family: 'Outfit', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), #9333ea);
+      color: #fff;
+      box-shadow: 0 4px 20px rgba(124,58,237,0.35);
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 28px rgba(124,58,237,0.5); }
+    .btn-primary:active { transform: translateY(0); }
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-secondary:hover { background: var(--surface-hover); border-color: var(--border-strong); }
+    .btn-danger {
+      background: rgba(239,68,68,0.1);
+      color: var(--danger);
+      border: 1px solid rgba(239,68,68,0.2);
+      padding: 6px 12px;
+      font-size: 12px;
+      border-radius: 8px;
+    }
+    .btn-danger:hover { background: rgba(239,68,68,0.2); }
+    .btn-icon { width: 32px; height: 32px; padding: 0; display: flex; align-items: center; justify-content: center; border-radius: 8px; }
+
+    /* SEMESTER CARD */
+    .semester-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 16px;
+      overflow: hidden;
+      backdrop-filter: blur(12px);
+      transition: border-color 0.3s, box-shadow 0.3s, opacity 0.25s, transform 0.25s;
+    }
+    .semester-card:hover { border-color: var(--border-strong); box-shadow: 0 4px 24px rgba(0,0,0,0.3); }
+
+    .semester-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 20px;
+      cursor: pointer;
+      user-select: none;
+      gap: 12px;
+    }
+    .semester-header:hover { background: var(--surface-hover); }
+
+    .sem-title-wrap { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; }
+    .sem-badge {
+      width: 36px; height: 36px; border-radius: 10px; flex-shrink: 0;
+      background: linear-gradient(135deg, var(--accent), #9333ea);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 13px;
+    }
+    .sem-info { min-width: 0; }
+    .sem-name { font-weight: 600; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sem-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .sem-gpa-chip {
+      background: rgba(124,58,237,0.15);
+      border: 1px solid rgba(124,58,237,0.3);
+      color: #a78bfa;
+      border-radius: 100px;
+      padding: 4px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .collapse-icon { color: var(--muted); transition: transform 0.3s; flex-shrink: 0; }
+    .semester-card.collapsed .collapse-icon { transform: rotate(-90deg); }
+    .semester-body { padding: 0 20px 20px; }
+    .semester-card.collapsed .semester-body { display: none; }
+
+    /* SUBJECTS TABLE */
+    .subjects-table { width: 100%; border-collapse: collapse; }
+    .subjects-table thead th {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 8px 0;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+    .subjects-table tbody tr { border-bottom: 1px solid rgba(255,255,255,0.04); }
+    .subjects-table tbody tr:last-child { border-bottom: none; }
+
+    .subject-input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-family: 'Outfit', sans-serif;
+      font-size: 14px;
+      padding: 10px 0;
+      outline: none;
+    }
+    .subject-input::placeholder { color: rgba(148,163,184,0.4); }
+
+    .credits-input, .grade-select {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-family: 'Outfit', sans-serif;
+      font-size: 14px;
+      padding: 8px 10px;
+      outline: none;
+      transition: border-color 0.2s;
+      width: 100%;
+    }
+    .credits-input:focus, .grade-select:focus { border-color: var(--accent); }
+    .grade-select option { background: #1a1a2e; }
+
+    .td-subject { width: 40%; padding-right: 12px; }
+    .td-credits { width: 18%; padding-right: 8px; }
+    .td-grade   { width: 22%; padding-right: 8px; }
+    .td-points  { width: 12%; font-size: 13px; color: var(--muted); font-weight: 600; }
+    .td-action  { width: 8%;  text-align: right; }
+
+    @media (max-width: 600px) {
+      .td-subject { width: 35%; }
+      .td-credits { width: 20%; }
+      .td-grade   { width: 22%; }
+      .td-points  { width: 15%; }
+      .td-action  { width: 8%;  }
+    }
+
+    .row-animate { animation: rowIn 0.25s ease-out; }
+    @keyframes rowIn {
+      from { opacity: 0; transform: translateY(-6px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .add-row-btn {
+      margin-top: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      color: var(--accent2);
+      background: transparent;
+      border: 1px dashed rgba(6,182,212,0.3);
+      border-radius: 8px;
+      padding: 7px 14px;
+      cursor: pointer;
+      font-family: 'Outfit', sans-serif;
+      font-weight: 500;
+      transition: all 0.2s;
+    }
+    .add-row-btn:hover { background: rgba(6,182,212,0.07); border-color: rgba(6,182,212,0.6); }
+
+    /* GRADE LEGEND */
+    .grade-legend {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 24px;
+      backdrop-filter: blur(12px);
+    }
+    .grade-legend h3 { font-size: 13px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 14px; }
+    .grade-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+      gap: 8px;
+    }
+    .grade-chip {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      text-align: center;
+    }
+    .grade-chip .g { font-size: 16px; font-weight: 700; color: var(--text); }
+    .grade-chip .p { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    /* FOOTER ACTIONS */
+    .footer-actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 24px; }
+
+    /* DIGITAL HEROES BUTTON */
+    .dh-btn {
+      display: block;
+      margin: 40px auto 0;
+      text-align: center;
+      background: linear-gradient(135deg, #f59e0b, #ef4444, #ec4899);
+      border: none;
+      border-radius: 100px;
+      padding: 16px 40px;
+      font-family: 'Outfit', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      color: #fff;
+      text-decoration: none;
+      cursor: pointer;
+      letter-spacing: 0.03em;
+      box-shadow: 0 6px 32px rgba(245,158,11,0.3);
+      transition: all 0.3s ease;
+      width: fit-content;
+    }
+    .dh-btn:hover { transform: translateY(-3px) scale(1.02); box-shadow: 0 10px 40px rgba(245,158,11,0.45); }
+    .dh-btn:active { transform: translateY(0) scale(1); }
+
+    /* FOOTER */
+    footer {
+      text-align: center;
+      margin-top: 28px;
+      color: var(--muted);
+      font-size: 13px;
+      padding-bottom: 20px;
+    }
+    footer a { color: var(--accent2); text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+
+    /* TOAST */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: rgba(16,185,129,0.15);
+      border: 1px solid rgba(16,185,129,0.4);
+      color: #6ee7b7;
+      border-radius: 12px;
+      padding: 12px 20px;
+      font-size: 14px;
+      font-weight: 500;
+      backdrop-filter: blur(16px);
+      transform: translateY(80px);
+      opacity: 0;
+      transition: all 0.35s cubic-bezier(0.34,1.56,0.64,1);
+      z-index: 999;
+      pointer-events: none;
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+
+    /* EMPTY STATE */
+    .empty-state { text-align: center; padding: 60px 24px; color: var(--muted); }
+    .empty-icon  { font-size: 3rem; margin-bottom: 12px; }
+    .empty-state h3 { font-size: 1.1rem; font-weight: 600; color: var(--text); margin-bottom: 8px; }
+    .empty-state p  { font-size: 14px; max-width: 280px; margin: 0 auto; }
+  </style>
+</head>
+<body>
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+
+  <div class="wrapper">
+
+    <!-- HEADER -->
+    <header>
+      <div class="badge">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+        </svg>
+        Academic Performance Tracker
+      </div>
+      <h1>CGPA Calculator</h1>
+      <p>Track your grades across semesters and calculate your Cumulative GPA in real time.</p>
+
+      <div class="profile-card">
+        <div class="avatar">GB</div>
+        <div class="profile-info">
+          <strong>Gayatri Bhatnagar</strong>
+          <a href="mailto:bhatnagargayatri446@gmail.com">bhatnagargayatri446@gmail.com</a>
+        </div>
+      </div>
+    </header>
+
+    <!-- CGPA HERO -->
+    <div class="cgpa-hero" id="cgpa-hero">
+      <div class="cgpa-label">Cumulative GPA</div>
+      <div class="cgpa-value" id="cgpa-display">&#8212;</div>
+      <div class="cgpa-grade" id="cgpa-grade"></div>
+      <div class="progress-bar-wrap">
+        <div class="progress-bar" id="cgpa-bar"></div>
+      </div>
+      <div class="cgpa-stats">
+        <div class="stat">
+          <div class="stat-value" id="stat-semesters">0</div>
+          <div class="stat-label">Semesters</div>
+        </div>
+        <div class="stat">
+          <div class="stat-value" id="stat-subjects">0</div>
+          <div class="stat-label">Subjects</div>
+        </div>
+        <div class="stat">
+          <div class="stat-value" id="stat-credits">0</div>
+          <div class="stat-label">Total Credits</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- GRADE LEGEND -->
+    <div class="grade-legend">
+      <h3>Grade Point Scale (10-Point System)</h3>
+      <div class="grade-grid" id="grade-grid"></div>
+    </div>
+
+    <!-- SEMESTER LIST -->
+    <div class="section-header">
+      <div class="section-title">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="2">
+          <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+          <line x1="16" y1="2" x2="16" y2="6"/>
+          <line x1="8"  y1="2" x2="8"  y2="6"/>
+          <line x1="3"  y1="10" x2="21" y2="10"/>
+        </svg>
+        Semesters
+      </div>
+      <button class="btn btn-primary" id="add-semester-btn" onclick="addSemester()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <line x1="12" y1="5" x2="12" y2="19"/>
+          <line x1="5"  y1="12" x2="19" y2="12"/>
+        </svg>
+        Add Semester
+      </button>
+    </div>
+
+    <div id="semesters-container">
+      <div class="empty-state" id="empty-state">
+        <div class="empty-icon">&#128218;</div>
+        <h3>No semesters added yet</h3>
+        <p>Click "Add Semester" above to start tracking your grades.</p>
+      </div>
+    </div>
+
+    <!-- FOOTER ACTIONS -->
+    <div class="footer-actions">
+      <button class="btn btn-secondary" onclick="clearAll()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="1 4 1 10 7 10"/>
+          <path d="M3.51 15a9 9 0 1 0 .49-3.5"/>
+        </svg>
+        Reset All
+      </button>
+    </div>
+
+    <!-- DIGITAL HEROES BUTTON -->
+    <a href="https://digitalheroesco.com" target="_blank" rel="noopener noreferrer" class="dh-btn" id="dh-link">
+      &#9889; Built for Digital Heroes
+    </a>
+
+    <!-- FOOTER -->
+    <footer>
+      <p>Crafted with &#128156; by <strong>Gayatri Bhatnagar</strong> &mdash;
+         <a href="mailto:bhatnagargayatri446@gmail.com">bhatnagargayatri446@gmail.com</a>
+      </p>
+    </footer>
+
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    /* ======================================================
+       GRADE SCALE – 10-point system
+    ====================================================== */
+    const GRADES = [
+      { label: 'O',  points: 10, desc: 'Outstanding' },
+      { label: 'A+', points: 9,  desc: 'Excellent'   },
+      { label: 'A',  points: 8,  desc: 'Very Good'   },
+      { label: 'B+', points: 7,  desc: 'Good'        },
+      { label: 'B',  points: 6,  desc: 'Above Avg'   },
+      { label: 'C',  points: 5,  desc: 'Average'     },
+      { label: 'D',  points: 4,  desc: 'Pass'        },
+      { label: 'F',  points: 0,  desc: 'Fail'        },
+    ];
+
+    const GRADE_LABELS = {
+      'O':  'Outstanding \uD83C\uDFC6',
+      'A+': 'Excellent \u2B50',
+      'A':  'Very Good \uD83C\uDFAF',
+      'B+': 'Good \uD83D\uDC4D',
+      'B':  'Above Average',
+      'C':  'Average',
+      'D':  'Pass',
+      'F':  'Fail \u274C',
+    };
+
+    /* Render grade legend */
+    const gradeGrid = document.getElementById('grade-grid');
+    GRADES.forEach(function(g) {
+      var chip = document.createElement('div');
+      chip.className = 'grade-chip';
+      chip.innerHTML = '<div class="g">' + g.label + '</div><div class="p">' + g.points + ' pts &bull; ' + g.desc + '</div>';
+      gradeGrid.appendChild(chip);
+    });
+
+    /* ======================================================
+       STATE
+    ====================================================== */
+    var semesterCount = 0;
+    var semesters = [];
+
+    /* ======================================================
+       SEMESTER MANAGEMENT
+    ====================================================== */
+    function addSemester() {
+      semesterCount++;
+      var id  = Date.now();
+      var sem = { id: id, name: 'Semester ' + semesterCount };
+      semesters.push(sem);
+      renderSemester(sem);
+      addSubjectRow(id);
+      hideEmpty();
+      recalcAll();
+      showToast('Semester ' + semesterCount + ' added');
+    }
+
+    function removeSemester(id) {
+      semesters = semesters.filter(function(s) { return s.id !== id; });
+      var card = document.getElementById('sem-' + id);
+      if (card) {
+        card.style.opacity = '0';
+        card.style.transform = 'translateY(-8px)';
+        setTimeout(function() { card.remove(); }, 250);
+      }
+      recalcAll();
+      if (semesters.length === 0) showEmpty();
+      showToast('Semester removed');
+    }
+
+    function renderSemester(sem) {
+      var container = document.getElementById('semesters-container');
+      var card = document.createElement('div');
+      card.className = 'semester-card';
+      card.id = 'sem-' + sem.id;
+      card.innerHTML =
+        '<div class="semester-header" onclick="toggleSemester(' + sem.id + ')">' +
+          '<div class="sem-title-wrap">' +
+            '<div class="sem-badge">' + romanize(semesters.length) + '</div>' +
+            '<div class="sem-info">' +
+              '<div class="sem-name" id="sem-name-' + sem.id + '">' + sem.name + '</div>' +
+              '<div class="sem-meta" id="sem-meta-' + sem.id + '">0 subjects &bull; 0 credits</div>' +
+            '</div>' +
+          '</div>' +
+          '<div style="display:flex;align-items:center;gap:10px;flex-shrink:0;">' +
+            '<div class="sem-gpa-chip" id="sem-gpa-' + sem.id + '">\u2014</div>' +
+            '<button class="btn btn-danger btn-icon" onclick="event.stopPropagation();removeSemester(' + sem.id + ')" title="Remove semester" aria-label="Remove semester">' +
+              '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg>' +
+            '</button>' +
+            '<svg class="collapse-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>' +
+          '</div>' +
+        '</div>' +
+        '<div class="semester-body">' +
+          '<table class="subjects-table">' +
+            '<thead><tr>' +
+              '<th class="td-subject">Subject Name</th>' +
+              '<th class="td-credits">Credits</th>' +
+              '<th class="td-grade">Grade</th>' +
+              '<th class="td-points">Points</th>' +
+              '<th class="td-action"></th>' +
+            '</tr></thead>' +
+            '<tbody id="tbody-' + sem.id + '"></tbody>' +
+          '</table>' +
+          '<button class="add-row-btn" onclick="addSubjectRow(' + sem.id + ')">' +
+            '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>' +
+            ' Add Subject' +
+          '</button>' +
+        '</div>';
+      container.appendChild(card);
+    }
+
+    function toggleSemester(id) {
+      var card = document.getElementById('sem-' + id);
+      card.classList.toggle('collapsed');
+    }
+
+    /* ======================================================
+       SUBJECT ROWS
+    ====================================================== */
+    function addSubjectRow(semId) {
+      var tbody = document.getElementById('tbody-' + semId);
+      var rowId = 'row-' + semId + '-' + Date.now();
+      var tr = document.createElement('tr');
+      tr.id = rowId;
+      tr.className = 'row-animate';
+
+      var gradeOptions = '<option value="">\u2014</option>';
+      GRADES.forEach(function(g) {
+        gradeOptions += '<option value="' + g.label + '">' + g.label + ' (' + g.points + ')</option>';
+      });
+
+      tr.innerHTML =
+        '<td class="td-subject">' +
+          '<input type="text" class="subject-input" placeholder="e.g. Mathematics"' +
+          ' oninput="onFieldChange(' + semId + ')" aria-label="Subject name" />' +
+        '</td>' +
+        '<td class="td-credits">' +
+          '<input type="number" class="credits-input" min="1" max="10" step="1" placeholder="4"' +
+          ' oninput="onFieldChange(' + semId + ')" aria-label="Credits" />' +
+        '</td>' +
+        '<td class="td-grade">' +
+          '<select class="grade-select" onchange="onGradeChange(this,\'' + rowId + '\',' + semId + ')" aria-label="Grade">' +
+          gradeOptions +
+          '</select>' +
+        '</td>' +
+        '<td class="td-points" id="pts-' + rowId + '">\u2014</td>' +
+        '<td class="td-action">' +
+          '<button class="btn btn-danger btn-icon" onclick="removeSubjectRow(\'' + rowId + '\',' + semId + ')" title="Remove row" aria-label="Remove subject">' +
+            '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>' +
+          '</button>' +
+        '</td>';
+
+      tbody.appendChild(tr);
+    }
+
+    function removeSubjectRow(rowId, semId) {
+      var row = document.getElementById(rowId);
+      if (row) {
+        row.style.opacity = '0';
+        setTimeout(function() { row.remove(); recalcAll(); }, 200);
+      }
+    }
+
+    function onFieldChange(semId) { recalcAll(); }
+
+    function onGradeChange(select, rowId, semId) {
+      updatePointsCell(select, rowId);
+      recalcAll();
+    }
+
+    function updatePointsCell(select, rowId) {
+      var ptsCell = document.getElementById('pts-' + rowId);
+      if (!ptsCell) return;
+      var grade = GRADES.find(function(g) { return g.label === select.value; });
+      if (grade) {
+        ptsCell.textContent = grade.points;
+        ptsCell.style.color = grade.points >= 7 ? '#10b981' : grade.points >= 5 ? '#f59e0b' : '#ef4444';
+      } else {
+        ptsCell.textContent = '\u2014';
+        ptsCell.style.color = 'var(--muted)';
+      }
+    }
+
+    /* ======================================================
+       CALCULATION ENGINE
+    ====================================================== */
+    function getRowData(tr) {
+      var nameEl    = tr.querySelector('input[type="text"]');
+      var creditsEl = tr.querySelector('input[type="number"]');
+      var selectEl  = tr.querySelector('select');
+      var name      = nameEl ? nameEl.value.trim() : '';
+      var credits   = parseFloat(creditsEl ? creditsEl.value : 0) || 0;
+      var gradeVal  = selectEl ? selectEl.value : '';
+      var grade     = GRADES.find(function(g) { return g.label === gradeVal; });
+      return { name: name, credits: credits, gradeVal: gradeVal, points: grade ? grade.points : null };
+    }
+
+    function calcSemesterGPA(semId) {
+      var tbody = document.getElementById('tbody-' + semId);
+      if (!tbody) return { gpa: null, totalCredits: 0, subjects: 0, rows: 0 };
+      var rows = tbody.querySelectorAll('tr');
+      var totalWeighted = 0, totalCredits = 0, subjects = 0;
+      rows.forEach(function(tr) {
+        var d = getRowData(tr);
+        if (d.credits > 0 && d.points !== null) {
+          totalWeighted += d.credits * d.points;
+          totalCredits  += d.credits;
+          subjects++;
+        }
+      });
+      return {
+        gpa:          totalCredits > 0 ? totalWeighted / totalCredits : null,
+        totalCredits: totalCredits,
+        subjects:     subjects,
+        rows:         rows.length
+      };
+    }
+
+    function recalcAll() {
+      var grandWeighted = 0, grandCredits = 0, totalSubjects = 0;
+
+      semesters.forEach(function(sem) {
+        var result  = calcSemesterGPA(sem.id);
+        var gpaChip = document.getElementById('sem-gpa-' + sem.id);
+        var meta    = document.getElementById('sem-meta-'  + sem.id);
+
+        if (gpaChip) gpaChip.textContent = result.gpa !== null ? result.gpa.toFixed(2) : '\u2014';
+        if (meta)    meta.textContent    = result.rows + ' subject' + (result.rows !== 1 ? 's' : '') + ' \u2022 ' + result.totalCredits + ' credits';
+
+        if (result.gpa !== null) {
+          grandWeighted += result.totalCredits * result.gpa;
+          grandCredits  += result.totalCredits;
+          totalSubjects += result.subjects;
+        }
+      });
+
+      var cgpa    = grandCredits > 0 ? grandWeighted / grandCredits : null;
+      var display = document.getElementById('cgpa-display');
+      var gradeEl = document.getElementById('cgpa-grade');
+      var bar     = document.getElementById('cgpa-bar');
+
+      display.textContent = cgpa !== null ? cgpa.toFixed(2) : '\u2014';
+      document.getElementById('stat-semesters').textContent = semesters.length;
+      document.getElementById('stat-subjects').textContent  = totalSubjects;
+      document.getElementById('stat-credits').textContent   = grandCredits;
+
+      if (cgpa !== null) {
+        bar.style.width = ((cgpa / 10) * 100) + '%';
+        var closest = null;
+        for (var i = 0; i < GRADES.length; i++) {
+          if (cgpa >= GRADES[i].points - 0.5) { closest = GRADES[i]; break; }
+        }
+        gradeEl.textContent = closest ? (GRADE_LABELS[closest.label] || '') : '';
+      } else {
+        bar.style.width = '0%';
+        gradeEl.textContent = '';
+      }
+    }
+
+    /* ======================================================
+       HELPERS
+    ====================================================== */
+    function hideEmpty() {
+      var el = document.getElementById('empty-state');
+      if (el) el.style.display = 'none';
+    }
+    function showEmpty() {
+      var container = document.getElementById('semesters-container');
+      var existing  = document.getElementById('empty-state');
+      if (existing) { existing.style.display = 'block'; return; }
+      var div = document.createElement('div');
+      div.className = 'empty-state';
+      div.id = 'empty-state';
+      div.innerHTML = '<div class="empty-icon">&#128218;</div><h3>No semesters added yet</h3><p>Click "Add Semester" above to start tracking your grades.</p>';
+      container.appendChild(div);
+    }
+
+    function clearAll() {
+      if (!semesters.length) { showToast('Nothing to reset'); return; }
+      if (!confirm('Reset all semester data?')) return;
+      semesters = [];
+      semesterCount = 0;
+      var container = document.getElementById('semesters-container');
+      container.innerHTML = '';
+      showEmpty();
+      recalcAll();
+      showToast('All data cleared');
+    }
+
+    var toastTimer;
+    function showToast(msg) {
+      var toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function() { toast.classList.remove('show'); }, 2200);
+    }
+
+    function romanize(n) {
+      var vals = [10,9,8,7,6,5,4,3,2,1];
+      var syms = ['X','IX','VIII','VII','VI','V','IV','III','II','I'];
+      var r = '';
+      for (var i = 0; i < vals.length; i++) {
+        while (n >= vals[i]) { r += syms[i]; n -= vals[i]; }
+      }
+      return r;
+    }
+
+    /* Init */
+    recalcAll();
+  </script>
+</body>
+</html>
